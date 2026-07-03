@@ -32,17 +32,18 @@ def _list_url(categoria: Categoria | None, ordenar: str) -> str:
 @router.get("/")
 def read_tasks(
     request: Request,
-    categoria: Categoria | None = None,
+    categoria: str = "",
     ordenar: Ordenar = "prazo",
     session: Session = Depends(get_session),
 ):
-    tasks = crud.list_tasks(session, categoria=categoria, ordenar_por=ordenar)
+    categoria_filtro = _parse_categoria_filtro(categoria)
+    tasks = crud.list_tasks(session, categoria=categoria_filtro, ordenar_por=ordenar)
     return templates.TemplateResponse(
         request,
         "tasks/list.html",
         {
             "tasks": tasks,
-            "categoria": categoria,
+            "categoria": categoria_filtro,
             "ordenar": ordenar,
             "categorias": list(Categoria),
         },
@@ -52,7 +53,7 @@ def read_tasks(
 @router.get("/tasks/new")
 def new_task_form(
     request: Request,
-    categoria: Categoria | None = None,
+    categoria: str = "",
     ordenar: Ordenar = "prazo",
 ):
     return templates.TemplateResponse(
@@ -63,7 +64,7 @@ def new_task_form(
             "categorias": list(Categoria),
             "prioridades": list(Prioridade),
             "action_url": "/tasks",
-            "filtro_categoria": categoria.value if categoria else "",
+            "filtro_categoria": categoria,
             "filtro_ordenar": ordenar,
             "titulo_pagina": "Nova tarefa",
         },
@@ -97,7 +98,7 @@ def create_task_route(
 def edit_task_form(
     request: Request,
     task_id: int,
-    categoria: Categoria | None = None,
+    categoria: str = "",
     ordenar: Ordenar = "prazo",
     session: Session = Depends(get_session),
 ):
@@ -112,7 +113,7 @@ def edit_task_form(
             "categorias": list(Categoria),
             "prioridades": list(Prioridade),
             "action_url": f"/tasks/{task_id}",
-            "filtro_categoria": categoria.value if categoria else "",
+            "filtro_categoria": categoria,
             "filtro_ordenar": ordenar,
             "titulo_pagina": "Editar tarefa",
         },
