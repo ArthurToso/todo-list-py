@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Lista de Tarefas{% endblock %}
+{% block content %}
+    {% include "tasks/partials/_filters.html" %}
+
+    {% if tasks %}
+    <ul class="lista-tarefas">
+        {% for task in tasks %}
+            {% include "tasks/partials/_task_row.html" %}
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="vazio">Nenhuma tarefa encontrada.</p>
+    {% endif %}
+{% endblock %}

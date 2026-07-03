@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% set categoria_labels = {'faculdade': 'Faculdade', 'trabalho': 'Trabalho'} %}
+{% set prioridade_labels = {'baixa': 'Baixa', 'media': 'Média', 'alta': 'Alta'} %}
+{% block titulo %}{{ titulo_pagina }}{% endblock %}
+{% block content %}
+    <h2>{{ titulo_pagina }}</h2>
+    <form method="post" action="{{ action_url }}" class="form-tarefa">
+        <label>
+            Título
+            <input type="text" name="titulo" required value="{{ task.titulo if task else '' }}">
+        </label>
+
+        <label>
+            Descrição
+            <textarea name="descricao" rows="4">{{ task.descricao if task and task.descricao else '' }}</textarea>
+        </label>
+
+        <label>
+            Categoria
+            <select name="categoria" required>
+                {% for c in categorias %}
+                <option value="{{ c.value }}" {% if task and task.categoria == c %}selected{% endif %}>{{ categoria_labels[c.value] }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Prazo (opcional)
+            <input type="date" name="prazo" value="{{ task.prazo.isoformat() if task and task.prazo else '' }}">
+        </label>
+
+        <label>
+            Prioridade
+            <select name="prioridade" required>
+                {% for p in prioridades %}
+                <option value="{{ p.value }}" {% if task and task.prioridade == p %}selected{% endif %}>{{ prioridade_labels[p.value] }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <input type="hidden" name="filtro_categoria" value="{{ filtro_categoria }}">
+        <input type="hidden" name="filtro_ordenar" value="{{ filtro_ordenar }}">
+
+        <div class="form-acoes">
+            <button type="submit">{% if task %}Salvar{% else %}Criar{% endif %}</button>
+            <a href="/{% if filtro_categoria %}?categoria={{ filtro_categoria }}&amp;ordenar={{ filtro_ordenar }}{% else %}?ordenar={{ filtro_ordenar }}{% endif %}">Cancelar</a>
+        </div>
+    </form>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% set categoria_labels = {'faculdade': 'Faculdade', 'trabalho': 'Trabalho'} %}
+<form class="filtros" method="get" action="/">
+    <label>
+        Categoria:
+        <select name="categoria">
+            <option value="" {% if not categoria %}selected{% endif %}>Todas</option>
+            {% for c in categorias %}
+            <option value="{{ c.value }}" {% if categoria and categoria == c %}selected{% endif %}>{{ categoria_labels[c.value] }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Ordenar por:
+        <select name="ordenar">
+            <option value="prazo" {% if ordenar == 'prazo' %}selected{% endif %}>Prazo</option>
+            <option value="criacao" {% if ordenar == 'criacao' %}selected{% endif %}>Criação (mais recentes)</option>
+        </select>
+    </label>
+    <button type="submit">Filtrar</button>
+</form>

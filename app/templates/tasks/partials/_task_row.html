@@ -1,0 +1,28 @@
+{% set categoria_labels = {'faculdade': 'Faculdade', 'trabalho': 'Trabalho'} %}
+{% set prioridade_labels = {'baixa': 'Baixa', 'media': 'Média', 'alta': 'Alta'} %}
+<li class="tarefa prioridade-{{ task.prioridade.value }} {% if task.concluida %}concluida{% endif %}">
+    <div class="tarefa-info">
+        <h3>{{ task.titulo }}</h3>
+        {% if task.descricao %}<p class="descricao">{{ task.descricao }}</p>{% endif %}
+        <div class="badges">
+            <span class="badge categoria-{{ task.categoria.value }}">{{ categoria_labels[task.categoria.value] }}</span>
+            <span class="badge prioridade-badge-{{ task.prioridade.value }}">{{ prioridade_labels[task.prioridade.value] }}</span>
+            <span class="badge prazo">
+                {% if task.prazo %}Prazo: {{ task.prazo.strftime('%d/%m/%Y') }}{% else %}Sem prazo{% endif %}
+            </span>
+        </div>
+    </div>
+    <div class="tarefa-acoes">
+        <form method="post" action="/tasks/{{ task.id }}/toggle">
+            <input type="hidden" name="filtro_categoria" value="{{ categoria.value if categoria else '' }}">
+            <input type="hidden" name="filtro_ordenar" value="{{ ordenar }}">
+            <button type="submit">{% if task.concluida %}Reabrir{% else %}Concluir{% endif %}</button>
+        </form>
+        <a href="/tasks/{{ task.id }}/edit{% if categoria %}?categoria={{ categoria.value }}&amp;ordenar={{ ordenar }}{% else %}?ordenar={{ ordenar }}{% endif %}">Editar</a>
+        <form method="post" action="/tasks/{{ task.id }}/delete" onsubmit="return confirm('Excluir esta tarefa?')">
+            <input type="hidden" name="filtro_categoria" value="{{ categoria.value if categoria else '' }}">
+            <input type="hidden" name="filtro_ordenar" value="{{ ordenar }}">
+            <button type="submit" class="excluir">Excluir</button>
+        </form>
+    </div>
+</li>
