@@ -25,6 +25,10 @@
                 <span class="marca-data">{{ hoje_label }}</span>
             </span>
         </a>
+        <nav class="nav-principal">
+            <a class="nav-link {% if pagina_ativa == 'inicio' %}ativo{% endif %}" href="/">Tarefas</a>
+            <a class="nav-link {% if pagina_ativa == 'resumo' %}ativo{% endif %}" href="/resumo">Resumo</a>
+        </nav>
         <button id="tema-toggle" class="icone-botao tema-toggle" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema">
             <svg class="icone-sol" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"></path></svg>
             <svg class="icone-lua" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>

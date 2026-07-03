@@ -39,12 +39,11 @@
             </select>
         </label>
 
-        <input type="hidden" name="filtro_categoria" value="{{ filtro_categoria }}">
-        <input type="hidden" name="filtro_ordenar" value="{{ filtro_ordenar }}">
+        <input type="hidden" name="voltar_para" value="{{ voltar_para }}">
 
         <div class="form-acoes">
             <button type="submit">{% if task %}Salvar{% else %}Criar{% endif %}</button>
-            <a href="/{% if filtro_categoria %}?categoria={{ filtro_categoria }}&amp;ordenar={{ filtro_ordenar }}{% else %}?ordenar={{ filtro_ordenar }}{% endif %}">Cancelar</a>
+            <a href="{{ voltar_para }}">Cancelar</a>
         </div>
     </form>
     </div>

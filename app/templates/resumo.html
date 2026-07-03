@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% set categoria_labels = {'faculdade': 'Faculdade', 'trabalho': 'Trabalho'} %}
+{% block titulo %}Resumo{% endblock %}
+{% block content %}
+    <h2>Resumo</h2>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-valor">{{ stats.pendentes }}</div>
+            <div class="stat-rotulo">Pendentes</div>
+        </div>
+        <div class="stat-card stat-card-atrasadas">
+            <div class="stat-valor">{{ stats.atrasadas }}</div>
+            <div class="stat-rotulo">Atrasadas</div>
+        </div>
+        <div class="stat-card stat-card-concluidas">
+            <div class="stat-valor">{{ stats.concluidas }} <span class="stat-pct">({{ stats.concluidas_pct }}%)</span></div>
+            <div class="stat-rotulo">Concluídas</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-valor">{{ stats.alta_prioridade_aberta }}</div>
+            <div class="stat-rotulo">Alta prioridade em aberto</div>
+        </div>
+    </div>
+
+    <div class="stats-categoria">
+        {% for c in categorias %}{{ categoria_labels[c.value] }}: {{ stats.pendentes_por_categoria[c.value] }} pendentes{% if not loop.last %} · {% endif %}{% endfor %}
+    </div>
+
+    {% if hoje_views %}
+    <section class="resumo-secao">
+        <h3>Hoje</h3>
+        <ul class="lista-tarefas">
+            {% for tv in hoje_views %}
+                {% set task = tv.task %}
+                {% include "tasks/partials/_task_row.html" %}
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {% if semana_views %}
+    <section class="resumo-secao">
+        <h3>Esta semana</h3>
+        <ul class="lista-tarefas">
+            {% for tv in semana_views %}
+                {% set task = tv.task %}
+                {% include "tasks/partials/_task_row.html" %}
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {% if not hoje_views and not semana_views %}
+    <div class="vazio">
+        <div class="vazio-icone"><span></span></div>
+        <div class="vazio-titulo">Nada previsto para os próximos dias</div>
+        <div class="vazio-subtitulo">Sem tarefas com prazo em vista</div>
+    </div>
+    {% endif %}
+{% endblock %}

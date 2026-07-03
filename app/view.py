@@ -1,7 +1,7 @@
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
-from app.models import Task
+from app.models import Categoria, Prioridade, Task
 
 MESES_ABREV = [
     "jan", "fev", "mar", "abr", "mai", "jun",
@@ -51,3 +51,62 @@ def build_task_views(tasks: list[Task], hoje: date) -> list[TaskView]:
         tone, label = prazo_info(task.prazo, hoje)
         views.append(TaskView(task=task, prazo_tone=tone, prazo_label=label))
     return views
+
+
+@dataclass
+class ResumoStats:
+    total: int
+    pendentes: int
+    atrasadas: int
+    concluidas: int
+    concluidas_pct: int
+    alta_prioridade_aberta: int
+    pendentes_por_categoria: dict[str, int]
+
+
+@dataclass
+class ResumoContexto:
+    stats: ResumoStats
+    hoje_views: list[TaskView]
+    semana_views: list[TaskView]
+
+
+def build_resumo_stats(tasks: list[Task], hoje: date) -> ResumoStats:
+    total = len(tasks)
+    pendentes_tasks = [t for t in tasks if not t.concluida]
+    pendentes = len(pendentes_tasks)
+    concluidas = total - pendentes
+    atrasadas = sum(1 for t in pendentes_tasks if t.prazo is not None and t.prazo < hoje)
+    alta_prioridade_aberta = sum(1 for t in pendentes_tasks if t.prioridade == Prioridade.ALTA)
+    pendentes_por_categoria = {
+        c.value: sum(1 for t in pendentes_tasks if t.categoria == c) for c in Categoria
+    }
+
+    return ResumoStats(
+        total=total,
+        pendentes=pendentes,
+        atrasadas=atrasadas,
+        concluidas=concluidas,
+        concluidas_pct=round(concluidas / total * 100) if total else 0,
+        alta_prioridade_aberta=alta_prioridade_aberta,
+        pendentes_por_categoria=pendentes_por_categoria,
+    )
+
+
+def build_resumo(tasks: list[Task], hoje: date) -> ResumoContexto:
+    stats = build_resumo_stats(tasks, hoje)
+
+    pendentes_com_prazo = [t for t in tasks if not t.concluida and t.prazo is not None]
+    hoje_tasks = [t for t in pendentes_com_prazo if t.prazo == hoje]
+
+    fim_semana = hoje + timedelta(days=6)
+    semana_tasks = sorted(
+        (t for t in pendentes_com_prazo if hoje < t.prazo <= fim_semana),
+        key=lambda t: t.prazo,
+    )
+
+    return ResumoContexto(
+        stats=stats,
+        hoje_views=build_task_views(hoje_tasks, hoje),
+        semana_views=build_task_views(semana_tasks, hoje),
+    )

@@ -11,7 +11,7 @@ from app.database import get_session
 from app.forms import parse_date_optional
 from app.models import Categoria, Prioridade
 from app.templating import templates
-from app.view import build_task_views, data_cabecalho
+from app.view import build_resumo, build_task_views, data_cabecalho
 
 router = APIRouter()
 
@@ -29,6 +29,12 @@ def _list_url(categoria: Categoria | None, ordenar: str) -> str:
     if ordenar:
         params["ordenar"] = ordenar
     return f"/?{urlencode(params)}" if params else "/"
+
+
+def _sanitize_voltar_para(valor: str, default: str = "/") -> str:
+    if valor and valor.startswith("/") and not valor.startswith("//"):
+        return valor
+    return default
 
 
 @router.get("/")
@@ -50,6 +56,31 @@ def read_tasks(
             "ordenar": ordenar,
             "categorias": list(Categoria),
             "hoje_label": data_cabecalho(hoje),
+            "voltar_para": _list_url(categoria_filtro, ordenar),
+            "pagina_ativa": "inicio",
+        },
+    )
+
+
+@router.get("/resumo")
+def resumo_view(
+    request: Request,
+    session: Session = Depends(get_session),
+):
+    hoje = date.today()
+    tasks = crud.list_tasks(session, categoria=None, ordenar_por="prazo")
+    resumo = build_resumo(tasks, hoje)
+    return templates.TemplateResponse(
+        request,
+        "resumo.html",
+        {
+            "stats": resumo.stats,
+            "hoje_views": resumo.hoje_views,
+            "semana_views": resumo.semana_views,
+            "categorias": list(Categoria),
+            "hoje_label": data_cabecalho(hoje),
+            "voltar_para": "/resumo",
+            "pagina_ativa": "resumo",
         },
     )
 
@@ -57,8 +88,7 @@ def read_tasks(
 @router.get("/tasks/new")
 def new_task_form(
     request: Request,
-    categoria: str = "",
-    ordenar: Ordenar = "prazo",
+    voltar_para: str = "/",
 ):
     return templates.TemplateResponse(
         request,
@@ -68,8 +98,7 @@ def new_task_form(
             "categorias": list(Categoria),
             "prioridades": list(Prioridade),
             "action_url": "/tasks",
-            "filtro_categoria": categoria,
-            "filtro_ordenar": ordenar,
+            "voltar_para": _sanitize_voltar_para(voltar_para),
             "titulo_pagina": "Nova tarefa",
             "hoje_label": data_cabecalho(date.today()),
         },
@@ -83,8 +112,7 @@ def create_task_route(
     categoria: Categoria = Form(...),
     prazo: str = Form(""),
     prioridade: Prioridade = Form(...),
-    filtro_categoria: str = Form(""),
-    filtro_ordenar: str = Form("prazo"),
+    voltar_para: str = Form("/"),
     session: Session = Depends(get_session),
 ):
     crud.create_task(
@@ -95,16 +123,14 @@ def create_task_route(
         prazo=parse_date_optional(prazo),
         prioridade=prioridade,
     )
-    url = _list_url(_parse_categoria_filtro(filtro_categoria), filtro_ordenar)
-    return RedirectResponse(url, status_code=303)
+    return RedirectResponse(_sanitize_voltar_para(voltar_para), status_code=303)
 
 
 @router.get("/tasks/{task_id}/edit")
 def edit_task_form(
     request: Request,
     task_id: int,
-    categoria: str = "",
-    ordenar: Ordenar = "prazo",
+    voltar_para: str = "/",
     session: Session = Depends(get_session),
 ):
     task = crud.get_task(session, task_id)
@@ -118,8 +144,7 @@ def edit_task_form(
             "categorias": list(Categoria),
             "prioridades": list(Prioridade),
             "action_url": f"/tasks/{task_id}",
-            "filtro_categoria": categoria,
-            "filtro_ordenar": ordenar,
+            "voltar_para": _sanitize_voltar_para(voltar_para),
             "titulo_pagina": "Editar tarefa",
             "hoje_label": data_cabecalho(date.today()),
         },
@@ -134,8 +159,7 @@ def update_task_route(
     categoria: Categoria = Form(...),
     prazo: str = Form(""),
     prioridade: Prioridade = Form(...),
-    filtro_categoria: str = Form(""),
-    filtro_ordenar: str = Form("prazo"),
+    voltar_para: str = Form("/"),
     session: Session = Depends(get_session),
 ):
     task = crud.get_task(session, task_id)
@@ -150,35 +174,30 @@ def update_task_route(
         prazo=parse_date_optional(prazo),
         prioridade=prioridade,
     )
-    url = _list_url(_parse_categoria_filtro(filtro_categoria), filtro_ordenar)
-    return RedirectResponse(url, status_code=303)
+    return RedirectResponse(_sanitize_voltar_para(voltar_para), status_code=303)
 
 
 @router.post("/tasks/{task_id}/delete")
 def delete_task_route(
     task_id: int,
-    filtro_categoria: str = Form(""),
-    filtro_ordenar: str = Form("prazo"),
+    voltar_para: str = Form("/"),
     session: Session = Depends(get_session),
 ):
     task = crud.get_task(session, task_id)
     if task is None:
         raise HTTPException(status_code=404, detail="Tarefa não encontrada")
     crud.delete_task(session, task)
-    url = _list_url(_parse_categoria_filtro(filtro_categoria), filtro_ordenar)
-    return RedirectResponse(url, status_code=303)
+    return RedirectResponse(_sanitize_voltar_para(voltar_para), status_code=303)
 
 
 @router.post("/tasks/{task_id}/toggle")
 def toggle_task_route(
     task_id: int,
-    filtro_categoria: str = Form(""),
-    filtro_ordenar: str = Form("prazo"),
+    voltar_para: str = Form("/"),
     session: Session = Depends(get_session),
 ):
     task = crud.get_task(session, task_id)
     if task is None:
         raise HTTPException(status_code=404, detail="Tarefa não encontrada")
     crud.toggle_concluida(session, task)
-    url = _list_url(_parse_categoria_filtro(filtro_categoria), filtro_ordenar)
-    return RedirectResponse(url, status_code=303)
+    return RedirectResponse(_sanitize_voltar_para(voltar_para), status_code=303)

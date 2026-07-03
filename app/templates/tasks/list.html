@@ -19,7 +19,7 @@
     {% endif %}
 
     <div class="rodape-lista">
-        <a class="botao-nova-tarefa" href="/tasks/new{% if categoria %}?categoria={{ categoria.value }}&ordenar={{ ordenar }}{% else %}?ordenar={{ ordenar }}{% endif %}">
+        <a class="botao-nova-tarefa" href="/tasks/new?voltar_para={{ voltar_para | urlencode }}">
             <span class="mais">+</span> Nova tarefa
         </a>
     </div>
