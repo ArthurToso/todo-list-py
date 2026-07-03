@@ -17,4 +17,10 @@
         <div class="vazio-subtitulo">Que tal criar uma nova?</div>
     </div>
     {% endif %}
+
+    <div class="rodape-lista">
+        <a class="botao-nova-tarefa" href="/tasks/new{% if categoria %}?categoria={{ categoria.value }}&ordenar={{ ordenar }}{% else %}?ordenar={{ ordenar }}{% endif %}">
+            <span class="mais">+</span> Nova tarefa
+        </a>
+    </div>
 {% endblock %}

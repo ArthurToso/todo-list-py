@@ -11,12 +11,12 @@
         {% if categoria %}<input type="hidden" name="categoria" value="{{ categoria.value }}">{% endif %}
         <label>
             Ordenar por
-            <select name="ordenar">
+            <select name="ordenar" onchange="this.form.submit()">
                 <option value="prazo" {% if ordenar == 'prazo' %}selected{% endif %}>Prazo</option>
                 <option value="prioridade" {% if ordenar == 'prioridade' %}selected{% endif %}>Prioridade</option>
                 <option value="criacao" {% if ordenar == 'criacao' %}selected{% endif %}>Mais recentes</option>
             </select>
         </label>
-        <button type="submit">Aplicar</button>
+        <noscript><button type="submit">Aplicar</button></noscript>
     </form>
 </div>

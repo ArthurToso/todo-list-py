@@ -3,6 +3,7 @@
 {% set prioridade_labels = {'baixa': 'Baixa', 'media': 'Média', 'alta': 'Alta'} %}
 {% block titulo %}{{ titulo_pagina }}{% endblock %}
 {% block content %}
+    <div class="pagina-form">
     <h2>{{ titulo_pagina }}</h2>
     <form method="post" action="{{ action_url }}" class="form-tarefa">
         <label>
@@ -46,4 +47,5 @@
             <a href="/{% if filtro_categoria %}?categoria={{ filtro_categoria }}&amp;ordenar={{ filtro_ordenar }}{% else %}?ordenar={{ filtro_ordenar }}{% endif %}">Cancelar</a>
         </div>
     </form>
+    </div>
 {% endblock %}
