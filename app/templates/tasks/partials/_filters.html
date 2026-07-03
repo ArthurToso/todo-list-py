@@ -1,20 +1,22 @@
 {% set categoria_labels = {'faculdade': 'Faculdade', 'trabalho': 'Trabalho'} %}
-<form class="filtros" method="get" action="/">
-    <label>
-        Categoria:
-        <select name="categoria">
-            <option value="" {% if not categoria %}selected{% endif %}>Todas</option>
-            {% for c in categorias %}
-            <option value="{{ c.value }}" {% if categoria and categoria == c %}selected{% endif %}>{{ categoria_labels[c.value] }}</option>
-            {% endfor %}
-        </select>
-    </label>
-    <label>
-        Ordenar por:
-        <select name="ordenar">
-            <option value="prazo" {% if ordenar == 'prazo' %}selected{% endif %}>Prazo</option>
-            <option value="criacao" {% if ordenar == 'criacao' %}selected{% endif %}>Criação (mais recentes)</option>
-        </select>
-    </label>
-    <button type="submit">Filtrar</button>
-</form>
+<div class="barra-filtros">
+    <nav class="filtro-pills">
+        <a class="filtro-pill {% if not categoria %}ativo{% endif %}" href="/?ordenar={{ ordenar }}">Todas</a>
+        {% for c in categorias %}
+        <a class="filtro-pill {% if categoria and categoria == c %}ativo{% endif %}" href="/?categoria={{ c.value }}&ordenar={{ ordenar }}">{{ categoria_labels[c.value] }}</a>
+        {% endfor %}
+    </nav>
+
+    <form class="form-ordenar" method="get" action="/">
+        {% if categoria %}<input type="hidden" name="categoria" value="{{ categoria.value }}">{% endif %}
+        <label>
+            Ordenar por
+            <select name="ordenar">
+                <option value="prazo" {% if ordenar == 'prazo' %}selected{% endif %}>Prazo</option>
+                <option value="prioridade" {% if ordenar == 'prioridade' %}selected{% endif %}>Prioridade</option>
+                <option value="criacao" {% if ordenar == 'criacao' %}selected{% endif %}>Mais recentes</option>
+            </select>
+        </label>
+        <button type="submit">Aplicar</button>
+    </form>
+</div>

@@ -1,6 +1,10 @@
+from datetime import date
+
 from sqlmodel import Session, select
 
-from app.models import Categoria, Task
+from app.models import Categoria, Prioridade, Task
+
+_PRIORIDADE_RANK = {Prioridade.ALTA: 0, Prioridade.MEDIA: 1, Prioridade.BAIXA: 2}
 
 
 def create_task(
@@ -33,13 +37,17 @@ def list_tasks(
     statement = select(Task)
     if categoria is not None:
         statement = statement.where(Task.categoria == categoria)
+    tasks = list(session.exec(statement))
 
     if ordenar_por == "criacao":
-        statement = statement.order_by(Task.criada_em.desc())
+        tasks.sort(key=lambda t: t.criada_em, reverse=True)
+    elif ordenar_por == "prioridade":
+        tasks.sort(key=lambda t: _PRIORIDADE_RANK[t.prioridade])
     else:
-        statement = statement.order_by(Task.prazo.is_(None), Task.prazo, Task.criada_em)
+        tasks.sort(key=lambda t: (t.prazo is None, t.prazo or date.max))
 
-    return list(session.exec(statement))
+    tasks.sort(key=lambda t: t.concluida)
+    return tasks
 
 
 def get_task(session: Session, task_id: int) -> Task | None:

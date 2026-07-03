@@ -1,147 +1,329 @@
-:root {
-    color-scheme: light dark;
-    --cor-fundo: #f7f7f9;
-    --cor-texto: #1f2328;
-    --cor-card: #ffffff;
-    --cor-borda: #d8dbe0;
-    --cor-baixa: #4caf50;
-    --cor-media: #f0ad4e;
-    --cor-alta: #e15759;
-}
-
 * { box-sizing: border-box; }
 
 body {
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background: var(--cor-fundo);
-    color: var(--cor-texto);
     margin: 0;
-    padding: 0 1rem 3rem;
+    font-family: 'Public Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: oklch(0.985 0.004 250);
+    color: oklch(0.28 0.012 260);
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 64px;
 }
+
+a { color: inherit; }
+
+/* Cabeçalho */
 
 .topo {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1.25rem 0;
-    border-bottom: 1px solid var(--cor-borda);
-}
-
-.topo h1 { font-size: 1.3rem; margin: 0; }
-.topo a { text-decoration: none; color: inherit; }
-.topo nav a {
-    background: #2d6cdf;
-    color: #fff;
-    padding: 0.5rem 0.9rem;
-    border-radius: 0.4rem;
-}
-
-main { max-width: 760px; margin: 1.5rem auto; }
-
-.filtros {
-    display: flex;
-    gap: 1rem;
-    align-items: end;
+    gap: 16px;
     flex-wrap: wrap;
-    margin-bottom: 1.5rem;
-    background: var(--cor-card);
-    border: 1px solid var(--cor-borda);
-    padding: 0.75rem 1rem;
-    border-radius: 0.5rem;
+    padding: 18px 28px;
+    background: oklch(0.985 0.004 250 / 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid oklch(0.92 0.005 260);
 }
 
-.filtros label { display: flex; flex-direction: column; font-size: 0.85rem; gap: 0.25rem; }
-
-.lista-tarefas { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
-
-.tarefa {
-    background: var(--cor-card);
-    border: 1px solid var(--cor-borda);
-    border-left: 5px solid var(--cor-media);
-    border-radius: 0.5rem;
-    padding: 0.9rem 1.1rem;
+.marca {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
+    gap: 12px;
+    text-decoration: none;
 }
 
-.tarefa.prioridade-baixa { border-left-color: var(--cor-baixa); }
-.tarefa.prioridade-media { border-left-color: var(--cor-media); }
-.tarefa.prioridade-alta { border-left-color: var(--cor-alta); }
-
-.tarefa.concluida { opacity: 0.55; }
-.tarefa.concluida h3 { text-decoration: line-through; }
-
-.tarefa-info h3 { margin: 0 0 0.25rem; }
-.tarefa-info .descricao { margin: 0 0 0.5rem; color: #555; }
-
-.badges { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-
-.badge {
-    font-size: 0.75rem;
-    padding: 0.15rem 0.5rem;
-    border-radius: 1rem;
-    background: #eef1f5;
-    border: 1px solid var(--cor-borda);
+.marca-icone {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: oklch(0.58 0.09 215);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
 }
 
-.tarefa-acoes { display: flex; gap: 0.5rem; align-items: center; }
-.tarefa-acoes form { margin: 0; }
-.tarefa-acoes button, .tarefa-acoes a {
-    font-size: 0.85rem;
-    padding: 0.35rem 0.7rem;
-    border-radius: 0.4rem;
-    border: 1px solid var(--cor-borda);
+.marca-icone span {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
     background: #fff;
+}
+
+.marca-texto { display: flex; flex-direction: column; line-height: 1.1; }
+.marca-titulo { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.marca-data { font-size: 12px; color: oklch(0.6 0.01 260); font-weight: 500; }
+
+.botao-nova-tarefa {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: oklch(0.58 0.09 215);
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
     text-decoration: none;
-    color: inherit;
+    box-shadow: 0 2px 8px oklch(0.58 0.09 215 / 0.28);
 }
 
-.tarefa-acoes button.excluir { color: #b02a2a; border-color: #e3b3b3; }
+.botao-nova-tarefa:hover { background: oklch(0.53 0.09 215); }
+.botao-nova-tarefa .mais { font-size: 17px; line-height: 1; font-weight: 400; margin-top: -1px; }
 
-.vazio { color: #666; font-style: italic; }
+main { max-width: 720px; margin: 0 auto; padding: 28px 24px 0; }
+
+/* Filtros */
+
+.barra-filtros {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.filtro-pills {
+    display: inline-flex;
+    padding: 4px;
+    background: oklch(0.955 0.005 260);
+    border: 1px solid oklch(0.92 0.005 260);
+    border-radius: 12px;
+    gap: 2px;
+}
+
+.filtro-pill {
+    border: none;
+    background: transparent;
+    color: oklch(0.5 0.01 260);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 7px 15px;
+    border-radius: 9px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.filtro-pill.ativo {
+    background: #fff;
+    color: oklch(0.3 0.012 260);
+    box-shadow: 0 1px 3px oklch(0.5 0.02 260 / 0.12);
+}
+
+.form-ordenar { display: inline-flex; align-items: center; gap: 8px; }
+.form-ordenar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: oklch(0.55 0.01 260);
+    font-weight: 500;
+}
+
+.form-ordenar select {
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: oklch(0.32 0.012 260);
+    padding: 8px 12px;
+    border: 1px solid oklch(0.9 0.005 260);
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.form-ordenar button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: oklch(0.32 0.012 260);
+    padding: 8px 14px;
+    border: 1px solid oklch(0.9 0.005 260);
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+}
+
+/* Lista de tarefas */
+
+.lista-tarefas { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+
+.tarefa {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: #fff;
+    border: 1px solid oklch(0.93 0.005 260);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 2px oklch(0.5 0.02 260 / 0.04), 0 6px 20px oklch(0.5 0.02 260 / 0.04);
+    transition: opacity .2s;
+}
+
+.tarefa.concluida { opacity: 0.58; }
+.tarefa.concluida .tarefa-titulo,
+.tarefa.concluida .tarefa-descricao { text-decoration: line-through; }
+.tarefa.concluida .tarefa-titulo { color: oklch(0.6 0.01 260); }
+
+.acao-toggle { margin: 0; flex: none; }
+
+.checkbox {
+    margin-top: 1px;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 2px solid oklch(0.82 0.008 260);
+    background: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: all .15s;
+}
+
+.tarefa.concluida .checkbox {
+    background: oklch(0.58 0.09 215);
+    border-color: oklch(0.58 0.09 215);
+}
+
+.tarefa-info { flex: 1; min-width: 0; }
+
+.tarefa-titulo {
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: oklch(0.25 0.012 260);
+}
+
+.tarefa-descricao {
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: oklch(0.58 0.01 260);
+    margin-top: 3px;
+}
+
+.badges { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; align-items: center; }
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+}
+
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+.badge-categoria-faculdade { background: oklch(0.95 0.035 270); color: oklch(0.46 0.11 275); }
+.badge-categoria-trabalho { background: oklch(0.95 0.04 180); color: oklch(0.44 0.08 190); }
+
+.badge-prioridade-alta { background: oklch(0.955 0.045 25); color: oklch(0.5 0.16 25); }
+.badge-prioridade-alta .badge-dot { background: oklch(0.6 0.19 25); }
+.badge-prioridade-media { background: oklch(0.96 0.06 80); color: oklch(0.53 0.11 62); }
+.badge-prioridade-media .badge-dot { background: oklch(0.74 0.14 70); }
+.badge-prioridade-baixa { background: oklch(0.955 0.004 260); color: oklch(0.5 0.012 260); }
+.badge-prioridade-baixa .badge-dot { background: oklch(0.7 0.012 260); }
+
+.badge-prazo-today { background: oklch(0.94 0.06 215); color: oklch(0.45 0.1 220); font-weight: 500; }
+.badge-prazo-late { background: oklch(0.955 0.045 25); color: oklch(0.5 0.16 25); font-weight: 500; }
+.badge-prazo-soon { background: oklch(0.95 0.035 180); color: oklch(0.44 0.08 190); font-weight: 500; }
+.badge-prazo-normal { background: oklch(0.955 0.004 260); color: oklch(0.5 0.012 260); font-weight: 500; }
+.badge-prazo-none { background: oklch(0.97 0.003 260); color: oklch(0.62 0.01 260); font-weight: 500; }
+
+.tarefa-acoes { flex: none; display: flex; gap: 2px; align-items: center; }
+.tarefa-acoes form { margin: 0; }
+
+.icone-botao {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: oklch(0.6 0.01 260);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.icone-botao:hover { background: oklch(0.955 0.005 260); color: oklch(0.35 0.012 260); }
+
+.icone-botao.excluir { color: oklch(0.62 0.02 20); }
+.icone-botao.excluir:hover { background: oklch(0.96 0.03 20); color: oklch(0.5 0.16 25); }
+
+/* Estado vazio */
+
+.vazio { text-align: center; padding: 56px 20px; color: oklch(0.62 0.01 260); }
+
+.vazio-icone {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: oklch(0.955 0.005 260);
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vazio-icone span {
+    width: 16px;
+    height: 16px;
+    border: 2px dashed oklch(0.75 0.01 260);
+    border-radius: 5px;
+}
+
+.vazio-titulo { font-size: 14.5px; font-weight: 600; color: oklch(0.45 0.012 260); }
+.vazio-subtitulo { font-size: 13px; margin-top: 3px; }
+
+/* Formulário de tarefa */
+
+h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 
 .form-tarefa {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    background: var(--cor-card);
-    border: 1px solid var(--cor-borda);
-    padding: 1.25rem;
-    border-radius: 0.5rem;
+    background: #fff;
+    border: 1px solid oklch(0.93 0.005 260);
+    padding: 20px;
+    border-radius: 16px;
     max-width: 480px;
+    box-shadow: 0 1px 2px oklch(0.5 0.02 260 / 0.04), 0 6px 20px oklch(0.5 0.02 260 / 0.04);
 }
 
-.form-tarefa label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; }
+.form-tarefa label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 13.5px; font-weight: 500; color: oklch(0.4 0.012 260); }
 .form-tarefa input, .form-tarefa select, .form-tarefa textarea {
-    padding: 0.5rem;
-    border: 1px solid var(--cor-borda);
-    border-radius: 0.4rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid oklch(0.9 0.005 260);
+    border-radius: 10px;
     font-family: inherit;
-    font-size: 0.95rem;
+    font-size: 14.5px;
+    color: oklch(0.28 0.012 260);
 }
 
 .form-acoes { display: flex; gap: 1rem; align-items: center; }
 .form-acoes button {
-    background: #2d6cdf;
+    background: oklch(0.58 0.09 215);
     color: #fff;
     border: none;
-    padding: 0.55rem 1.1rem;
-    border-radius: 0.4rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
     cursor: pointer;
 }
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --cor-fundo: #14161a;
-        --cor-texto: #e8e9ec;
-        --cor-card: #1d2025;
-        --cor-borda: #33373d;
-    }
-    .badge { background: #262a30; }
-    .tarefa-acoes button, .tarefa-acoes a { background: #1d2025; color: var(--cor-texto); }
-    .tarefa-info .descricao { color: #aaa; }
-}
+.form-acoes button:hover { background: oklch(0.53 0.09 215); }
+.form-acoes a { color: oklch(0.55 0.01 260); text-decoration: none; font-size: 14px; font-weight: 500; }
+.form-acoes a:hover { color: oklch(0.35 0.012 260); }

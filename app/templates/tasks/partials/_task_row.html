@@ -1,28 +1,36 @@
 {% set categoria_labels = {'faculdade': 'Faculdade', 'trabalho': 'Trabalho'} %}
 {% set prioridade_labels = {'baixa': 'Baixa', 'media': 'Média', 'alta': 'Alta'} %}
-<li class="tarefa prioridade-{{ task.prioridade.value }} {% if task.concluida %}concluida{% endif %}">
+<li class="tarefa {% if task.concluida %}concluida{% endif %}">
+    <form method="post" action="/tasks/{{ task.id }}/toggle" class="acao-toggle">
+        <input type="hidden" name="filtro_categoria" value="{{ categoria.value if categoria else '' }}">
+        <input type="hidden" name="filtro_ordenar" value="{{ ordenar }}">
+        <button type="submit" class="checkbox" aria-label="{% if task.concluida %}Reabrir{% else %}Concluir{% endif %}">
+            {% if task.concluida %}
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            {% endif %}
+        </button>
+    </form>
+
     <div class="tarefa-info">
-        <h3>{{ task.titulo }}</h3>
-        {% if task.descricao %}<p class="descricao">{{ task.descricao }}</p>{% endif %}
+        <div class="tarefa-titulo">{{ task.titulo }}</div>
+        {% if task.descricao %}<div class="tarefa-descricao">{{ task.descricao }}</div>{% endif %}
         <div class="badges">
-            <span class="badge categoria-{{ task.categoria.value }}">{{ categoria_labels[task.categoria.value] }}</span>
-            <span class="badge prioridade-badge-{{ task.prioridade.value }}">{{ prioridade_labels[task.prioridade.value] }}</span>
-            <span class="badge prazo">
-                {% if task.prazo %}Prazo: {{ task.prazo.strftime('%d/%m/%Y') }}{% else %}Sem prazo{% endif %}
-            </span>
+            <span class="badge badge-categoria-{{ task.categoria.value }}">{{ categoria_labels[task.categoria.value] }}</span>
+            <span class="badge badge-prioridade-{{ task.prioridade.value }}"><span class="badge-dot"></span>{{ prioridade_labels[task.prioridade.value] }}</span>
+            <span class="badge badge-prazo-{{ tv.prazo_tone }}">{{ tv.prazo_label }}</span>
         </div>
     </div>
+
     <div class="tarefa-acoes">
-        <form method="post" action="/tasks/{{ task.id }}/toggle">
-            <input type="hidden" name="filtro_categoria" value="{{ categoria.value if categoria else '' }}">
-            <input type="hidden" name="filtro_ordenar" value="{{ ordenar }}">
-            <button type="submit">{% if task.concluida %}Reabrir{% else %}Concluir{% endif %}</button>
-        </form>
-        <a href="/tasks/{{ task.id }}/edit{% if categoria %}?categoria={{ categoria.value }}&amp;ordenar={{ ordenar }}{% else %}?ordenar={{ ordenar }}{% endif %}">Editar</a>
+        <a class="icone-botao" aria-label="Editar" href="/tasks/{{ task.id }}/edit{% if categoria %}?categoria={{ categoria.value }}&ordenar={{ ordenar }}{% else %}?ordenar={{ ordenar }}{% endif %}">
+            <svg width="15" height="15" viewBox="0 0 16 16"><path d="M11.5 2.5l2 2-7.5 7.5-2.6.6.6-2.6z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg>
+        </a>
         <form method="post" action="/tasks/{{ task.id }}/delete" onsubmit="return confirm('Excluir esta tarefa?')">
             <input type="hidden" name="filtro_categoria" value="{{ categoria.value if categoria else '' }}">
             <input type="hidden" name="filtro_ordenar" value="{{ ordenar }}">
-            <button type="submit" class="excluir">Excluir</button>
+            <button type="submit" class="icone-botao excluir" aria-label="Excluir">
+                <svg width="15" height="15" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8h5.8l.6-8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
         </form>
     </div>
 </li>

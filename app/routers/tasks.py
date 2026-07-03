@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal
 from urllib.parse import urlencode
 
@@ -10,10 +11,11 @@ from app.database import get_session
 from app.forms import parse_date_optional
 from app.models import Categoria, Prioridade
 from app.templating import templates
+from app.view import build_task_views, data_cabecalho
 
 router = APIRouter()
 
-Ordenar = Literal["prazo", "criacao"]
+Ordenar = Literal["prazo", "criacao", "prioridade"]
 
 
 def _parse_categoria_filtro(valor: str) -> Categoria | None:
@@ -37,15 +39,17 @@ def read_tasks(
     session: Session = Depends(get_session),
 ):
     categoria_filtro = _parse_categoria_filtro(categoria)
+    hoje = date.today()
     tasks = crud.list_tasks(session, categoria=categoria_filtro, ordenar_por=ordenar)
     return templates.TemplateResponse(
         request,
         "tasks/list.html",
         {
-            "tasks": tasks,
+            "task_views": build_task_views(tasks, hoje),
             "categoria": categoria_filtro,
             "ordenar": ordenar,
             "categorias": list(Categoria),
+            "hoje_label": data_cabecalho(hoje),
         },
     )
 
@@ -67,6 +71,7 @@ def new_task_form(
             "filtro_categoria": categoria,
             "filtro_ordenar": ordenar,
             "titulo_pagina": "Nova tarefa",
+            "hoje_label": data_cabecalho(date.today()),
         },
     )
 
@@ -116,6 +121,7 @@ def edit_task_form(
             "filtro_categoria": categoria,
             "filtro_ordenar": ordenar,
             "titulo_pagina": "Editar tarefa",
+            "hoje_label": data_cabecalho(date.today()),
         },
     )
 

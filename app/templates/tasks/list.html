@@ -1,15 +1,20 @@
 {% extends "base.html" %}
-{% block titulo %}Lista de Tarefas{% endblock %}
+{% block titulo %}Minhas Tarefas{% endblock %}
 {% block content %}
     {% include "tasks/partials/_filters.html" %}
 
-    {% if tasks %}
+    {% if task_views %}
     <ul class="lista-tarefas">
-        {% for task in tasks %}
+        {% for tv in task_views %}
+            {% set task = tv.task %}
             {% include "tasks/partials/_task_row.html" %}
         {% endfor %}
     </ul>
     {% else %}
-    <p class="vazio">Nenhuma tarefa encontrada.</p>
+    <div class="vazio">
+        <div class="vazio-icone"><span></span></div>
+        <div class="vazio-titulo">Nenhuma tarefa nesta categoria</div>
+        <div class="vazio-subtitulo">Que tal criar uma nova?</div>
+    </div>
     {% endif %}
 {% endblock %}
