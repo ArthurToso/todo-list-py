@@ -14,6 +14,7 @@ MESES_COMPLETOS = [
 ]
 
 DIAS_SEMANA = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
+DIAS_SEMANA_ABREV = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
 
 
 def prazo_info(prazo: date | None, hoje: date) -> tuple[str, str]:
@@ -65,10 +66,63 @@ class ResumoStats:
 
 
 @dataclass
+class CategoriaStat:
+    categoria: Categoria
+    total: int
+    concluidas: int
+    pct: int
+
+
+@dataclass
+class DiaResumo:
+    dia: str
+    data: date
+    total: int
+    eh_hoje: bool
+
+
+@dataclass
 class ResumoContexto:
     stats: ResumoStats
     hoje_views: list[TaskView]
     semana_views: list[TaskView]
+    proximas_views: list[TaskView]
+    concluidas_views: list[TaskView]
+    categorias_stats: list[CategoriaStat]
+    dias_semana: list[DiaResumo]
+
+
+def build_categorias_stats(tasks: list[Task]) -> list[CategoriaStat]:
+    stats = []
+    for c in Categoria:
+        tasks_categoria = [t for t in tasks if t.categoria == c]
+        total = len(tasks_categoria)
+        concluidas = sum(1 for t in tasks_categoria if t.concluida)
+        stats.append(
+            CategoriaStat(
+                categoria=c,
+                total=total,
+                concluidas=concluidas,
+                pct=round(concluidas / total * 100) if total else 0,
+            )
+        )
+    return stats
+
+
+def build_dias_semana(pendentes_com_prazo: list[Task], hoje: date) -> list[DiaResumo]:
+    dias = []
+    for i in range(7):
+        dia_data = hoje + timedelta(days=i)
+        total = sum(1 for t in pendentes_com_prazo if t.prazo == dia_data)
+        dias.append(
+            DiaResumo(
+                dia=DIAS_SEMANA_ABREV[dia_data.weekday()],
+                data=dia_data,
+                total=total,
+                eh_hoje=i == 0,
+            )
+        )
+    return dias
 
 
 def build_resumo_stats(tasks: list[Task], hoje: date) -> ResumoStats:
@@ -105,8 +159,18 @@ def build_resumo(tasks: list[Task], hoje: date) -> ResumoContexto:
         key=lambda t: t.prazo,
     )
 
+    concluidas_tasks = sorted(
+        (t for t in tasks if t.concluida),
+        key=lambda t: t.criada_em,
+        reverse=True,
+    )[:5]
+
     return ResumoContexto(
         stats=stats,
         hoje_views=build_task_views(hoje_tasks, hoje),
         semana_views=build_task_views(semana_tasks, hoje),
+        proximas_views=build_task_views((hoje_tasks + semana_tasks)[:5], hoje),
+        concluidas_views=build_task_views(concluidas_tasks, hoje),
+        categorias_stats=build_categorias_stats(tasks),
+        dias_semana=build_dias_semana(pendentes_com_prazo, hoje),
     )

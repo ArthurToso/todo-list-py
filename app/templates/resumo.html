@@ -2,60 +2,155 @@
 {% set categoria_labels = {'faculdade': 'Faculdade', 'trabalho': 'Trabalho'} %}
 {% block titulo %}Resumo{% endblock %}
 {% block content %}
-    <h2>Resumo</h2>
+    {% set circunferencia = 314.16 %}
+    {% set max_dia = (dias_semana | map(attribute='total') | list | max) or 1 %}
+    <div class="pagina-resumo-larga">
 
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-valor">{{ stats.pendentes }}</div>
-            <div class="stat-rotulo">Pendentes</div>
+        <div class="resumo-cabecalho">
+            <h1 class="resumo-titulo">Resumo</h1>
+            <p class="resumo-subtitulo">
+                Você tem <strong>{{ hoje_views | length }}</strong> tarefa(s) para hoje
+                {% if stats.atrasadas %}e <strong>{{ stats.atrasadas }}</strong> atrasada(s){% endif %}.
+            </p>
         </div>
-        <div class="stat-card stat-card-atrasadas">
-            <div class="stat-valor">{{ stats.atrasadas }}</div>
-            <div class="stat-rotulo">Atrasadas</div>
-        </div>
-        <div class="stat-card stat-card-concluidas">
-            <div class="stat-valor">{{ stats.concluidas }} <span class="stat-pct">({{ stats.concluidas_pct }}%)</span></div>
-            <div class="stat-rotulo">Concluídas</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-valor">{{ stats.alta_prioridade_aberta }}</div>
-            <div class="stat-rotulo">Alta prioridade em aberto</div>
-        </div>
-    </div>
 
-    <div class="stats-categoria">
-        {% for c in categorias %}{{ categoria_labels[c.value] }}: {{ stats.pendentes_por_categoria[c.value] }} pendentes{% if not loop.last %} · {% endif %}{% endfor %}
-    </div>
+        <div class="resumo-stats-grid">
+            <div class="resumo-stat-card">
+                <div class="resumo-stat-topo">
+                    <div class="resumo-stat-icone resumo-stat-icone-neutro"><span class="forma-quadrado"></span></div>
+                    <span class="resumo-stat-rotulo">Total</span>
+                </div>
+                <div class="resumo-stat-valor">{{ stats.total }}</div>
+            </div>
+            <div class="resumo-stat-card">
+                <div class="resumo-stat-topo">
+                    <div class="resumo-stat-icone resumo-stat-icone-pendente"><span class="forma-circulo"></span></div>
+                    <span class="resumo-stat-rotulo">Pendentes</span>
+                </div>
+                <div class="resumo-stat-valor resumo-stat-valor-pendente">{{ stats.pendentes }}</div>
+            </div>
+            <div class="resumo-stat-card">
+                <div class="resumo-stat-topo">
+                    <div class="resumo-stat-icone resumo-stat-icone-sucesso"><span class="forma-quadrado forma-preenchida"></span></div>
+                    <span class="resumo-stat-rotulo">Concluídas</span>
+                </div>
+                <div class="resumo-stat-valor resumo-stat-valor-sucesso">{{ stats.concluidas }}</div>
+            </div>
+            <div class="resumo-stat-card">
+                <div class="resumo-stat-topo">
+                    <div class="resumo-stat-icone resumo-stat-icone-atrasada"><span class="forma-circulo forma-preenchida"></span></div>
+                    <span class="resumo-stat-rotulo">Atrasadas</span>
+                </div>
+                <div class="resumo-stat-valor resumo-stat-valor-atrasada">{{ stats.atrasadas }}</div>
+            </div>
+        </div>
 
-    {% if hoje_views %}
-    <section class="resumo-secao">
-        <h3>Hoje</h3>
-        <ul class="lista-tarefas">
-            {% for tv in hoje_views %}
-                {% set task = tv.task %}
-                {% include "tasks/partials/_task_row.html" %}
+        <div class="resumo-graficos-grid">
+            <div class="grafico-card">
+                <div class="grafico-cabecalho">
+                    <h2>Tarefas com prazo esta semana</h2>
+                    <span class="grafico-destaque">{{ dias_semana | sum(attribute='total') }} tarefas</span>
+                </div>
+                <p class="grafico-subtitulo">Próximos 7 dias</p>
+                <div class="grafico-barras">
+                    {% for d in dias_semana %}
+                    <div class="barra-coluna">
+                        <span class="barra-valor {% if d.eh_hoje %}barra-valor-hoje{% endif %}">{{ d.total }}</span>
+                        <div class="barra {% if d.eh_hoje %}barra-hoje{% elif d.total == 0 %}barra-vazia{% endif %}"
+                             style="height: {% if d.total == 0 %}4px{% else %}{{ 18 + (d.total / max_dia * 100) }}%{% endif %};"></div>
+                        <span class="barra-rotulo {% if d.eh_hoje %}barra-rotulo-hoje{% endif %}">{{ d.dia }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="grafico-card">
+                <h2>Progresso geral</h2>
+                <p class="grafico-subtitulo">Todas as tarefas</p>
+                <div class="donut-linha">
+                    <div class="donut">
+                        <svg width="120" height="120" viewBox="0 0 120 120">
+                            <circle class="donut-trilha" cx="60" cy="60" r="50" fill="none" stroke-width="14"></circle>
+                            <circle class="donut-progresso" cx="60" cy="60" r="50" fill="none" stroke-width="14"
+                                    stroke-linecap="round"
+                                    stroke-dasharray="{{ (stats.concluidas_pct / 100 * circunferencia) | round(1) }} {{ circunferencia }}"></circle>
+                        </svg>
+                        <div class="donut-centro">
+                            <span class="donut-pct">{{ stats.concluidas_pct }}%</span>
+                            <span class="donut-legenda">concluído</span>
+                        </div>
+                    </div>
+                    <div class="donut-lista">
+                        <div class="donut-item"><span class="donut-ponto donut-ponto-sucesso"></span><span><strong>{{ stats.concluidas }}</strong> concluídas</span></div>
+                        <div class="donut-item"><span class="donut-ponto donut-ponto-neutro"></span><span><strong>{{ stats.pendentes }}</strong> pendentes</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grafico-card categoria-card">
+            <h2>Distribuição por categoria</h2>
+            {% for c in categorias_stats %}
+            <div class="categoria-linha">
+                <div class="categoria-linha-topo">
+                    <span class="categoria-nome">{{ categoria_labels[c.categoria.value] }}</span>
+                    <span class="categoria-fracao"><strong class="categoria-fracao-cor-{{ c.categoria.value }}">{{ c.concluidas }}</strong> / {{ c.total }} concluídas</span>
+                </div>
+                <div class="categoria-barra-trilha">
+                    <div class="categoria-barra categoria-barra-{{ c.categoria.value }}" style="width: {{ c.pct }}%;"></div>
+                </div>
+            </div>
             {% endfor %}
-        </ul>
-    </section>
-    {% endif %}
+        </div>
 
-    {% if semana_views %}
-    <section class="resumo-secao">
-        <h3>Esta semana</h3>
-        <ul class="lista-tarefas">
-            {% for tv in semana_views %}
-                {% set task = tv.task %}
-                {% include "tasks/partials/_task_row.html" %}
-            {% endfor %}
-        </ul>
-    </section>
-    {% endif %}
+        <div class="resumo-listas-grid">
+            <section>
+                <div class="resumo-lista-cabecalho">
+                    <h2>Para concluir</h2>
+                    <span class="contador-pill contador-pendente">{{ stats.pendentes }}</span>
+                </div>
+                <ul class="lista-compacta">
+                    {% for tv in proximas_views %}
+                    <li>
+                        <a class="item-compacto" href="/tasks/{{ tv.task.id }}/edit?voltar_para={{ voltar_para | urlencode }}">
+                            <span class="ponto-prioridade ponto-prioridade-{{ tv.task.prioridade.value }}"></span>
+                            <div class="item-compacto-info">
+                                <div class="item-compacto-titulo">{{ tv.task.titulo }}</div>
+                                <div class="item-compacto-sub">{{ categoria_labels[tv.task.categoria.value] }}</div>
+                            </div>
+                            <span class="badge badge-prazo-{{ tv.prazo_tone }}">{{ tv.prazo_label }}</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="lista-compacta-vazio">Nenhuma tarefa pendente com prazo próximo.</li>
+                    {% endfor %}
+                </ul>
+            </section>
 
-    {% if not hoje_views and not semana_views %}
-    <div class="vazio">
-        <div class="vazio-icone"><span></span></div>
-        <div class="vazio-titulo">Nada previsto para os próximos dias</div>
-        <div class="vazio-subtitulo">Sem tarefas com prazo em vista</div>
+            <section>
+                <div class="resumo-lista-cabecalho">
+                    <h2>Concluídas</h2>
+                    <span class="contador-pill contador-sucesso">{{ stats.concluidas }}</span>
+                </div>
+                <ul class="lista-compacta">
+                    {% for tv in concluidas_views %}
+                    <li>
+                        <a class="item-compacto item-compacto-concluido" href="/tasks/{{ tv.task.id }}/edit?voltar_para={{ voltar_para | urlencode }}">
+                            <span class="item-compacto-check">
+                                <svg width="11" height="11" viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                            </span>
+                            <div class="item-compacto-info">
+                                <div class="item-compacto-titulo">{{ tv.task.titulo }}</div>
+                                <div class="item-compacto-sub">{{ categoria_labels[tv.task.categoria.value] }}</div>
+                            </div>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="lista-compacta-vazio">Nenhuma tarefa concluída ainda.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </div>
+
     </div>
-    {% endif %}
 {% endblock %}
